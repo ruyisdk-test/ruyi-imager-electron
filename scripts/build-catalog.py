@@ -42,6 +42,9 @@ def find_release(today, local_date=None):
             except (URLError, TimeoutError) as error:
                 print(f'{mirror}: {error}', flush=True)
                 continue
+            if release is None:
+                missing = True
+                continue
             if release['tag_name'] != tag:
                 raise ValueError(f'Expected release {tag} from {mirror}')
             return release

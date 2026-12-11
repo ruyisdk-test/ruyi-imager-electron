@@ -15,7 +15,7 @@ spec.loader.exec_module(catalog)
 class ReleaseSearch(unittest.TestCase):
     today = date(2026, 1, 2)
 
-    def search(self, local_days=None, published=()):
+    def search(self, local_days=None, published=(), gitee_null=False):
         dates = []
 
         def fetch(url):
@@ -23,6 +23,8 @@ class ReleaseSearch(unittest.TestCase):
             dates.append(tag)
             if tag in published:
                 return json.dumps({'tag_name': tag})
+            if gitee_null and url.startswith(catalog.GITEE_API):
+                return 'null'
             raise HTTPError(url, 404, 'not found', {}, None)
 
         local = None if local_days is None else self.today - timedelta(days=local_days)
@@ -48,3 +50,14 @@ class ReleaseSearch(unittest.TestCase):
         self.assertEqual(dates[-1], '20251203')
         with self.assertRaisesRegex(RuntimeError, 'No dated packages-index release'):
             self.search()
+
+    def test_a_null_answer_counts_as_a_missing_release(self):
+        result, dates = self.search(8, ['20260101'], gitee_null=True)
+        self.assertEqual(result['tag_name'], '20260101')
+        self.assertEqual(dates, ['20260102', '20260101'])
+
+    def test_null_answers_keep_the_local_catalog(self):
+        result, dates = self.search(8, gitee_null=True)
+        self.assertIsNone(result)
+        self.assertEqual(dates, ['20260102', '20260101', '20251231', '20251230',
+                                 '20251229', '20251228', '20251227', '20251226'])
