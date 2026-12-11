@@ -1,6 +1,6 @@
-import { FastbootSession } from './device/fastboot.js';
+import { FastbootSession } from '/core/fastboot.js';
 import { flashPackages } from './device/provision.js';
-import { ProvisionRuntime } from './device/runtime.js';
+import { ProvisionRuntime } from '/core/runtime.js';
 
 const byId = (id) => document.getElementById(id);
 const chinese = navigator.language.toLowerCase().startsWith('zh');
@@ -67,7 +67,12 @@ async function run(catalog, combo, selected) {
     reconnect.hidden = !(writing && usb.acceptSelection && !usb.device?.opened);
     reconnect.disabled = usb.selecting;
   }, log, signal);
-  const runtime = new ProvisionRuntime('/static/', log, signal);
+  const runtime = new ProvisionRuntime({
+    base: '/static/',
+    api: '/static/',
+    log,
+    signal,
+  });
   cancel.hidden = false;
   cancel.onclick = () => controller.abort(new DOMException(text('已取消', 'Cancelled'), 'AbortError'));
   reconnect.onclick = () => usb.select().catch(error => log(error.message));

@@ -25,7 +25,8 @@
     "productName": "Ruyi Imager",
     "files": [
       "src/**",
-      "renderer/**"
+      "renderer/**",
+      "vendor/ruyi-imager-core/device/**"
     ],
     "extraResources": [
       {

@@ -56,16 +56,26 @@ async function openApp() {
   const contents = win.webContents;
   const session = contents.session;
   session.protocol.registerSource('ruyi-imager', {
-    routes: [{
-      match: { host: 'app' },
-      source: {
-        type: 'directory',
-        root: path.join(app.getAppPath(), 'renderer'),
-        headers: {
-          'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ruyi-image:; object-src 'none'; frame-src 'none'; base-uri 'none'",
+    routes: [
+      {
+        match: { host: 'app', path: '/core/' },
+        source: {
+          type: 'directory',
+          root: path.join(app.getAppPath(), 'vendor/ruyi-imager-core/device'),
+          index: '',
         },
       },
-    }],
+      {
+        match: { host: 'app' },
+        source: {
+          type: 'directory',
+          root: path.join(app.getAppPath(), 'renderer'),
+          headers: {
+            'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ruyi-image:; object-src 'none'; frame-src 'none'; base-uri 'none'",
+          },
+        },
+      },
+    ],
   });
   const targets = new Map();
   const choices = new DiskChoices();

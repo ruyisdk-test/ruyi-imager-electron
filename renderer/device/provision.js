@@ -1,6 +1,6 @@
 import { diskCommand } from './disk.js';
-import { packageFastboot } from './spacemit.js';
 import { prepareImages } from './storage.js';
+import { packageFastboot } from '/core/spacemit.js';
 
 export async function flashPackages(selected, catalog, { runtime, usb, ui, signal, locale }) {
   const t = (zh, en) => (locale === 'zh_CN' ? zh : en);
